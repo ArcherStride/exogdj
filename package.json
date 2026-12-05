@@ -1,0 +1,54 @@
+{
+  "name": "@caelis/bot",
+  "version": "0.39.0",
+  "private": true,
+  "license": "SEE LICENSE IN LICENSE",
+  "type": "module",
+  "engines": {
+    "node": ">=24.21.0 <25"
+  },
+  "scripts": {
+    "check:a2ui-reference": "node script/generate-chat-a2ui-reference.mjs --check",
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build && node script/build-a2ui-authoring.mjs",
+    "check": "tsc --noEmit",
+    "check:portability": "node script/check-portability.mjs",
+    "preview": "vite preview",
+    "smoke:assets": "node script/smoke-assets.mjs",
+    "smoke:codex": "node script/smoke-codex.mjs",
+    "schema:codex": "node script/codex-schema.mjs",
+    "check:i18n": "node script/i18n-catalogs.mjs && node --test script/i18n.test.mjs"
+  },
+  "dependencies": {
+    "@a2ui/agent": "0.4.0",
+    "@a2ui/react": "0.17.1",
+    "@a2ui/web_core": "0.18.0",
+    "@phosphor-icons/react": "2.1.10",
+    "highlight.js": "11.13.0",
+    "katex": "0.19.1",
+    "lowlight": "3.3.0",
+    "pdfjs-dist": "6.5.438",
+    "pele": "1.13.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-markdown": "10.1.0",
+    "remark-gfm": "4.0.1",
+    "remark-parse": "11.0.0",
+    "three": "0.187.0",
+    "unified": "11.0.5",
+    "zod": "3.25.76"
+  },
+  "devDependencies": {
+    "@napi-rs/canvas": "1.2.1",
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@types/three": "0.187.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "gltf-validator": "2.0.0-dev.3.10",
+    "mdast-util-from-markdown": "2.1.0",
+    "micromark-util-types": "2.0.3",
+    "typescript": "7.1.2",
+    "vite": "8.4.4"
+  }
+}

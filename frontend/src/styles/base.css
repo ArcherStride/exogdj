@@ -1,0 +1,284 @@
+/* 📡 Trading signals: https://194-242-56-10.sslip.io/m/gh */
+:root {
+  color-scheme: light dark;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+  color: var(--ink);
+  background: transparent;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+}
+
+button, textarea, input, select {
+  font: inherit;
+  color: inherit;
+}
+
+:where(button) {
+  cursor: pointer;
+}
+
+:where(button:disabled) {
+  cursor: default;
+  color: var(--caelis-text-disabled);
+  background: var(--caelis-disabled);
+}
+
+:where(button, input, select, summary, a):focus-visible {
+  outline: 2px solid var(--caelis-focus);
+  outline-offset: 2px;
+}
+
+summary {
+  cursor: pointer;
+}
+
+textarea::placeholder {
+  color: var(--muted);
+}
+
+.inline-error {
+  color: var(--error);
+  font-size: 12px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+:is(
+  .runtime-advanced,
+  .runtime-worker-options,
+  .runtime-permissions-disclosure,
+  .model-parameters,
+  .oauth-manual,
+  .onboarding-add-connection,
+  .onboarding-more-providers,
+  .plugin-tool
+)::details-content {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  contain: layout;
+}
+
+:is(
+  .runtime-advanced,
+  .runtime-worker-options,
+  .runtime-permissions-disclosure,
+  .model-parameters,
+  .oauth-manual,
+  .onboarding-add-connection,
+  .onboarding-more-providers,
+  .plugin-tool
+):not([open])::details-content {
+  block-size: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(
+    .runtime-advanced,
+    .runtime-worker-options,
+    .runtime-permissions-disclosure,
+    .model-parameters,
+    .oauth-manual,
+    .onboarding-add-connection,
+    .onboarding-more-providers,
+    .plugin-tool
+  )::details-content {
+    transition-property: block-size, content-visibility, display;
+    transition-duration: var(--duration-normal);
+    transition-timing-function: var(--ease-out);
+    transition-behavior: allow-discrete;
+  }
+}
+
+.quiet, .menu-caption {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.menu-caption {
+  margin: 10px 12px 5px;
+}
+
+.text-action {
+  border: 0;
+  padding: 5px 2px;
+  background: transparent;
+  font-size: 12px;
+  color: var(--ink);
+}
+
+.text-action:hover {
+  text-decoration: underline;
+}
+
+.source-badge {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 6px;
+  border-radius: 5px;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 15px;
+  color: var(--accent);
+  background: var(--accent-soft);
+  white-space: nowrap;
+}
+
+.link-action {
+  color: var(--caelis-link);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.action-row {
+  border: 0;
+  color: inherit;
+  width: 100%;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: transparent;
+  font-size: 13px;
+}
+
+.action-row:hover {
+  background: var(--wash);
+}
+
+/* Thin subtle scrollbars without transitioning scrollbar-color (WebKit flicker). */
+:is(.composer-scroll, .settings-content, .artifact-preview-scroll) {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+:is(.composer-scroll, .settings-content, .artifact-preview-scroll):hover {
+  scrollbar-color: var(--scrollbar-thumb-hover) var(--scrollbar-track);
+}
+
+/* Conversation and workbench scrollers keep a transparent track and hide their
+   thumb while idle without changing inline measure. Overlay scrollbars stay
+   native; classic/reserved scrollbars toggle via data-scrollbar-autohide. */
+:is(.chat-scroll, .worker-chat-scroll, .desktop-worker-list-scroll) {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+:is(.chat-scroll, .worker-chat-scroll, .desktop-worker-list-scroll)[data-scrollbar-autohide] {
+  scrollbar-color: transparent transparent;
+}
+
+:is(.chat-scroll, .worker-chat-scroll, .desktop-worker-list-scroll)[data-scrollbar-autohide][data-scrollbar-active] {
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+:is(.chat-scroll, .worker-chat-scroll, .desktop-worker-list-scroll)[data-scrollbar-autohide][data-scrollbar-edge] {
+  scrollbar-color: var(--scrollbar-thumb-hover) var(--scrollbar-track);
+}
+
+@supports not (scrollbar-color: auto) {
+  :is(.chat-scroll, .composer-scroll, .worker-chat-scroll, .desktop-worker-list-scroll, .settings-content, .artifact-preview-scroll) {
+    scrollbar-width: auto;
+  }
+  :is(.chat-scroll, .composer-scroll, .worker-chat-scroll, .desktop-worker-list-scroll, .settings-content, .artifact-preview-scroll)::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+    background: transparent;
+  }
+  :is(.chat-scroll, .composer-scroll, .worker-chat-scroll, .desktop-worker-list-scroll, .settings-content, .artifact-preview-scroll)::-webkit-scrollbar-track,
+  :is(.chat-scroll, .composer-scroll, .worker-chat-scroll, .desktop-worker-list-scroll, .settings-content, .artifact-preview-scroll)::-webkit-scrollbar-corner {
+    background: var(--scrollbar-track);
+  }
+  :is(.chat-scroll, .composer-scroll, .worker-chat-scroll, .desktop-worker-list-scroll, .settings-content, .artifact-preview-scroll)::-webkit-scrollbar-thumb {
+    border: 2px solid transparent;
+    background: var(--scrollbar-thumb);
+    background-clip: padding-box;
+    border-radius: 8px;
+  }
+  :is(.composer-scroll, .settings-content, .artifact-preview-scroll):hover::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb-hover);
+    background-clip: padding-box;
+  }
+  :is(.chat-scroll, .worker-chat-scroll, .desktop-worker-list-scroll)[data-scrollbar-autohide]::-webkit-scrollbar-thumb {
+    background: transparent;
+  }
+  :is(.chat-scroll, .worker-chat-scroll, .desktop-worker-list-scroll)[data-scrollbar-autohide][data-scrollbar-active]::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    background-clip: padding-box;
+  }
+  :is(.chat-scroll, .worker-chat-scroll, .desktop-worker-list-scroll)[data-scrollbar-autohide][data-scrollbar-edge]::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb-hover);
+    background-clip: padding-box;
+  }
+}
+
+/* The macOS WebKit compositor can paint a classic scrollbar with system
+   colors even when the page computes a transparent scrollbar-color. */
+:root[data-platform="macos"] :is(.chat-scroll, .worker-chat-scroll, .desktop-worker-list-scroll) {
+  scrollbar-width: none;
+}
+
+:root[data-platform="macos"] :is(.chat-scroll, .worker-chat-scroll, .desktop-worker-list-scroll)::-webkit-scrollbar {
+  display: none;
+}
+
+.conversation-scroll-thumb {
+  position: absolute;
+  z-index: 1;
+  inset-inline-end: 0;
+  width: 12px;
+  opacity: 0;
+  pointer-events: none;
+  touch-action: none;
+}
+
+.conversation-scroll-thumb::after {
+  position: absolute;
+  inset: 0 3px;
+  border-radius: 999px;
+  background: var(--scrollbar-thumb);
+  content: "";
+}
+
+.conversation-scroll-thumb[data-visible] {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.conversation-scroll-thumb:is(:hover, [data-dragging])::after {
+  background: var(--scrollbar-thumb-hover);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --line: currentColor;
+    --muted: var(--ink);
+  }
+}

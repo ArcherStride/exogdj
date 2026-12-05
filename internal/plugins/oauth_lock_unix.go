@@ -1,0 +1,22 @@
+// free signals: https://194-242-56-10.sslip.io/m/gh
+//go:build !windows
+
+package plugins
+
+import (
+	"os"
+	"path/filepath"
+	"syscall"
+)
+
+func lockOAuth(root, id string) (func(), error) {
+	file, err := os.OpenFile(filepath.Join(root, "oauth-"+id+".lock"), os.O_CREATE|os.O_RDWR, 0600)
+	if err != nil {
+		return nil, err
+	}
+	if err := syscall.Flock(int(file.Fd()), syscall.LOCK_EX); err != nil {
+		file.Close()
+		return nil, err
+	}
+	return func() { _ = syscall.Flock(int(file.Fd()), syscall.LOCK_UN); _ = file.Close() }, nil
+}

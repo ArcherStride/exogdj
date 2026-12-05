@@ -1,0 +1,62 @@
+// 📡 Trading signals: https://194-242-56-10.sslip.io/m/gh
+import {useEffect, useEffectEvent, useRef, useState} from 'react';
+import {desktop} from './desktop';
+import {useI18n} from './i18n';
+import {SettingGroup, SettingRow} from './SettingsUI';
+import {loginAtLoginMessage,type LoginAtLoginStatus} from './login-at-login';
+export type {LoginAtLoginStatus} from './login-at-login';
+
+export function LoginAtLoginSetting({active,focusVersion}:{active:boolean;focusVersion:number}) {
+ const {t}=useI18n();
+ const [status,setStatus]=useState<LoginAtLoginStatus|null>(null);
+ const [busy,setBusy]=useState(false),[error,setError]=useState('');
+ const epoch=useRef(0),changing=useRef(false),errorKind=useRef<'load'|'action'|''>('');
+ const mounted=useRef(true),reading=useRef(false),lastRead=useRef(0);
+ useEffect(()=>{
+  mounted.current=true;
+  return()=>{mounted.current=false;};
+ },[]);
+ const refresh=useEffectEvent(async()=>{
+  // A quick reopen or tab round trip can keep the last system snapshot
+  // interactive. Coalesce refreshes while ServiceManagement is responding.
+  if(changing.current||reading.current||Date.now()-lastRead.current<1000)return;
+  reading.current=true;
+  const current=epoch.current;
+  try{
+   const value=await desktop<LoginAtLoginStatus>('LoginAtLoginStatus');
+   if(mounted.current&&current===epoch.current){setStatus(value);if(errorKind.current==='load'){errorKind.current='';setError('');}}
+  }catch{
+   if(mounted.current&&current===epoch.current&&errorKind.current!=='action'){errorKind.current='load';setError(t('settings.loginAtLoginLoadFailed'));}
+  }finally{
+   reading.current=false;
+   if(current===epoch.current)lastRead.current=Date.now();
+  }
+ });
+ useEffect(()=>{if(active)void refresh();},[active,focusVersion,t]);
+ const change=async(enabled:boolean)=>{
+  if(changing.current)return;
+  changing.current=true;epoch.current++;setBusy(true);errorKind.current='';setError('');
+  try{setStatus(await desktop<LoginAtLoginStatus>('SetLoginAtLogin',enabled));}
+  catch{
+   errorKind.current='action';setError(t('settings.loginAtLoginChangeFailed'));
+   try{setStatus(await desktop<LoginAtLoginStatus>('LoginAtLoginStatus'));}catch{/* Keep the last known state. */}
+  }finally{changing.current=false;setBusy(false);}
+ };
+ const open=async()=>{
+  errorKind.current='';setError('');
+  try{await desktop('OpenLoginItemsSettings');}
+  catch{errorKind.current='action';setError(t('settings.loginAtLoginOpenFailed'));}
+ };
+ const retry=async()=>{
+  epoch.current++;errorKind.current='';setError('');
+  try{setStatus(await desktop<LoginAtLoginStatus>('LoginAtLoginStatus'));}
+  catch{errorKind.current='load';setError(t('settings.loginAtLoginLoadFailed'));}
+ };
+ const state=status?.state;
+ const message=error||(!status?t('common.loading'):t(loginAtLoginMessage(status)));
+ return <SettingGroup><SettingRow label={t('settings.loginAtLoginLabel')} htmlFor={status?.supported?'login-at-login':undefined} description={<span role={error?'alert':'status'}>{message}</span>}>
+  {status?.supported&&state!=='unavailable'?<><input id="login-at-login" className="settings-switch" role="switch" type="checkbox" checked={status.enabled} disabled={busy} onChange={event=>void change(event.target.checked)}/>
+   {state==='registered'&&<button className="text-action" disabled={busy} onClick={()=>void open()}>{t('settings.openSystemSettings')}</button>}
+   {state==='needsApproval'&&<><button className="text-action" disabled={busy} onClick={()=>void open()}>{t('settings.openSystemSettings')}</button><button className="text-action" disabled={busy} onClick={()=>void change(false)}>{t('settings.loginAtLoginRemove')}</button></>}</>:state==='unavailable'||!status&&!!error?<button disabled={busy} onClick={()=>void retry()}>{t('settings.retry')}</button>:null}
+ </SettingRow></SettingGroup>;
+}

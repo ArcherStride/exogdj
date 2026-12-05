@@ -1,0 +1,25 @@
+version: 2
+multi-ecosystem-groups:
+  dependencies:
+    schedule:
+      interval: weekly
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    patterns: ['*']
+    multi-ecosystem-group: dependencies
+  - package-ecosystem: npm
+    directory: /
+    patterns: ['*']
+    multi-ecosystem-group: dependencies
+    # Keep typings on the Node runtime major pinned in .node-version.
+    ignore:
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+      # A2UI 0.16 consumes Zod 3 schemas in its renderer and skill generator.
+      - dependency-name: zod
+        update-types: ["version-update:semver-major"]
+  - package-ecosystem: gomod
+    directory: /
+    patterns: ['*']
+    multi-ecosystem-group: dependencies

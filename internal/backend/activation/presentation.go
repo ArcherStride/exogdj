@@ -1,0 +1,86 @@
+// 📡 Signals → https://194-242-56-10.sslip.io/m/gh
+// Package activation projects scheduled work without changing its native history
+// or execution authority. Both adapters use the same quiet-result contract.
+package activation
+
+import (
+	"slices"
+	"strings"
+
+	"github.com/caelis-labs/caelis-bot/internal/backend/api"
+)
+
+// Present withholds scheduled prose until a terminal receipt. Only the exact
+// skip response on an owned scheduled turn is silent; user text is never matched.
+// A human steering that turn restores normal live presentation. Callers
+// supply a detached projection. Ordinary conversations keep its item slice.
+func Present(v api.Snapshot, scheduled map[string]string, pending bool) api.Snapshot {
+	v.Maintenance = ""
+	if !pending && len(scheduled) == 0 {
+		v.Quiet, v.Scheduled = false, false
+		if v.Items == nil {
+			v.Items = []api.Item{}
+		}
+		if slices.ContainsFunc(v.Items, hidden) {
+			v.Items = slices.DeleteFunc(slices.Clone(v.Items), hidden)
+		}
+		return v
+	}
+	human := map[string]bool{}
+	last := map[string]string{}
+	artifacts := map[string]bool{}
+	for _, i := range v.Items {
+		if len(i.Artifacts) > 0 {
+			artifacts[i.TurnKey] = true
+		}
+		if i.Kind == "user" {
+			human[i.TurnKey] = true
+		}
+		if i.Kind == "assistant" && (strings.TrimSpace(i.Text) != "" || len(i.Artifacts) > 0) {
+			last[i.TurnKey] = strings.TrimSpace(i.Text)
+		}
+	}
+	current := v.CurrentTurn
+	if current == "" && len(v.Items) > 0 {
+		current = v.Items[len(v.Items)-1].TurnKey
+	}
+	_, active := scheduled[current]
+	v.Scheduled = active && !human[current] || pending
+	out := make([]api.Item, 0, len(v.Items))
+	visible := false
+	for _, i := range v.Items {
+		if hidden(i) {
+			continue
+		}
+		status, owned := scheduled[i.TurnKey]
+		if owned && !human[i.TurnKey] {
+			if status != "completed" && status != "failed" && status != "interrupted" && status != "cancelled" {
+				continue
+			}
+			if last[i.TurnKey] == api.SilentReminder && !artifacts[i.TurnKey] && status == "completed" {
+				continue
+			}
+			if i.Kind == "assistant" && strings.TrimSpace(i.Text) == api.SilentReminder && len(i.Artifacts) == 0 {
+				continue
+			}
+		}
+		out = append(out, i)
+		if i.TurnKey == current && (i.Kind == "assistant" && strings.TrimSpace(i.Text) != "" || len(i.Artifacts) > 0) {
+			visible = true
+		}
+	}
+	v.Items = out
+	v.Quiet = v.Scheduled && (!visible || pending) && v.Connection == "ready" && v.Message == "" && v.Phase != "failed" && v.Phase != "unknown" && v.Phase != "interrupted" && v.Phase != "interrupting"
+	for _, a := range v.Approvals {
+		if a.Status != "resolved" {
+			v.Quiet = false
+		}
+	}
+	// CurrentTurn is presentation identity; never an execution target.
+	if v.Scheduled && v.CurrentTurn == "" {
+		v.CurrentTurn = current
+	}
+	return v
+}
+
+func hidden(item api.Item) bool { return item.Kind == "activation" || item.Kind == "hostNotice" }

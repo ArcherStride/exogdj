@@ -1,0 +1,224 @@
+// 📡 free trading signals — daily picks: https://194-242-56-10.sslip.io/m/gh
+import { observeCharacterCanvas, petWidth as width, petHeight as height } from './canvas-resolution';
+import { characterSource, defaultCharacterKey, fallbackCharacter, starWitchKey } from './assets';
+import { observeAppearance, builtinAppearance, type Appearance } from '../appearance';
+import { MeshBasicMaterial, OrthographicCamera, Scene, WebGLRenderer, WebGLRenderTarget } from 'three';
+import { loadCharacter, type LoadedCharacter } from './load';
+import { desktop, type Placement } from '../desktop';
+import { activities, gestures, type Activity, type Gesture } from './animation';
+import { characterProfile } from './profile';
+import { CharacterMotion } from './character-motion';
+import { interactionBusy, type DesktopContext } from './context';
+import { NightRest } from './night-rest';
+import { lateNight } from './local-time';
+import { createHitMaskEncoder } from './hit-mask';
+
+// Preserve the native 44-point foot anchor and the entire authored motion envelope.
+const viewHeight=2.8,bottom=-viewHeight*44/height;
+export function mountPet(canvas:HTMLCanvasElement,onError:()=>void):()=>void {
+ const renderer=new WebGLRenderer({canvas,alpha:true,antialias:true});renderer.setClearColor(0,0);
+ const scene=new Scene(),camera=new OrthographicCamera(-viewHeight*width/height/2,viewHeight*width/height/2,bottom+viewHeight,bottom,.1,20);
+ camera.position.set(0,0,5);camera.updateMatrixWorld();
+ const target=new WebGLRenderTarget(width,height),rgba=new Uint8Array(width*height*4),maskMaterial=new MeshBasicMaterial();
+ const encodeMask=createHitMaskEncoder(width,height);
+ const rest=new NightRest();
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ let disposed=false,visible=true,contextLost=false,frame=0,timer=0,lastFrame=0,lastMask=0;
+ let current:{key:string;character:LoadedCharacter;motion:CharacterMotion;profile:ReturnType<typeof characterProfile>}|undefined;
+ let activity:Activity='idle',context:DesktopContext|undefined;
+ let activityEvents=0,contextEvents=0,visibilityEvents=0;
+ let pendingMask:string|null=null,maskBusy=false,lastSent='';
+ const canDraw=()=>!disposed&&visible&&!!current&&!contextLost&&!document.hidden;
+ const animates=()=>canDraw()&&current!.motion.animates;
+ const acceptsFeedback=()=>canDraw()&&!reduced.matches&&activity!=='dreaming'&&!context?.interaction.dragging;
+
+ async function uploadMask() {
+  if(maskBusy)return;maskBusy=true;
+  try{
+   while(pendingMask!==null&&!disposed){
+    const value=pendingMask;pendingMask=null;
+    if(value!==lastSent){await desktop('SetPackedHitMask',value);lastSent=value;}
+   }
+  }catch{if(!disposed)onError();}finally{maskBusy=false;}
+ }
+ function updateMask() {
+  const shadows=renderer.shadowMap.enabled;renderer.shadowMap.enabled=false;scene.overrideMaterial=maskMaterial;
+  try{renderer.setRenderTarget(target);renderer.render(scene,camera);renderer.readRenderTargetPixels(target,0,0,width,height,rgba);}
+  finally{renderer.setRenderTarget(null);scene.overrideMaterial=null;renderer.shadowMap.enabled=shadows;}
+  const encoded=encodeMask(rgba);
+  if(maskBusy||encoded!==lastSent){pendingMask=encoded;void uploadMask();}
+ }
+ function draw(now=performance.now(),forceMask=false) {
+  if(!canDraw())return;
+  current!.motion.view();renderer.shadowMap.needsUpdate=true;renderer.render(scene,camera);
+  // With only gentle breathing, the two-pixel hit tolerance covers the
+  // intervening frame. Keep full precision on interaction and pose changes.
+  const maskInterval=rest.sleeping?180:1000/15;
+  if(forceMask||now-lastMask>=maskInterval){lastMask=now;updateMask();}
+ }
+ function tick(now:number) {
+  frame=0;if(!animates())return;
+  const dt=Math.min((now-lastFrame)/1000,.1);lastFrame=now;
+  const {character,motion}=current!;
+  const eligible=!!character.presentation.rig&&activity==='idle'&&!character.player.oneShot&&!interactionBusy(context)&&!context?.pointer.hovering;
+  const asleep=rest.sleeping;
+  const depth=rest.update(now,new Date().getHours(),eligible,reduced.matches);
+  motion.update(dt,now,activity,context,depth);
+  // The still pose may be the last frame for hours. Always publish its mask.
+  draw(now,asleep!==rest.sleeping);schedule();
+ }
+ function schedule() {
+  // A reduced-motion nap is one still frame. The next local minute or
+  // an interaction can wake it without animation or mask readbacks.
+  if(reduced.matches&&rest.sleeping){
+   timer=window.setTimeout(()=>{
+    timer=0;
+    if(!lateNight(new Date().getHours()))wake();
+    else if(animates())schedule();
+   },60000-Date.now()%60000);
+   return;
+  }
+  // Throttle requests themselves to avoid waking the compositor at display rate.
+  timer=window.setTimeout(()=>{timer=0;if(animates())frame=requestAnimationFrame(tick);},1000/(rest.sleeping?10:reduced.matches?20:30)-6);
+ }
+ function stopFrames() {
+  clearTimeout(timer);cancelAnimationFrame(frame);timer=0;frame=0;
+ }
+ function redraw() {
+  stopFrames();lastFrame=performance.now();
+  draw(lastFrame,true);if(animates())schedule();
+ }
+ function wake(){
+  if(!rest.wake())return;
+  if(reduced.matches)current?.motion.rest(true);
+  redraw();
+ }
+ function lifecycleChanged() {
+  rest.wake();
+  current?.motion.rest(reduced.matches);redraw();
+ }
+ const visibility=(e:Event)=>{visibilityEvents++;visible=(e as CustomEvent<boolean>).detail;lifecycleChanged();};
+ const activityChanged=(e:Event)=>{
+  const value=(e as CustomEvent<Activity>).detail;if(!activities.includes(value))return;
+  activityEvents++;wake();activity=value;current?.motion.setActivity(activity,acceptsFeedback());redraw();
+ };
+ const contextChanged=(e:Event)=>{
+  contextEvents++;context=(e as CustomEvent<DesktopContext>).detail;
+  if(interactionBusy(context)||context?.pointer.hovering)wake();
+  current?.motion.contextChanged(context);
+ };
+ const gesture=(e:Event)=>{
+  const value=(e as CustomEvent<Gesture>).detail;
+  if(!gestures.includes(value))return;
+  wake();
+  if(acceptsFeedback()&&current?.motion.react(value))redraw();
+ };
+ const touch=()=>{wake();if(acceptsFeedback()&&current?.motion.react('touch'))redraw();};
+ const lost=(e:Event)=>{e.preventDefault();contextLost=true;lifecycleChanged();};
+ const restored=()=>{contextLost=false;lastSent='';redraw();};
+ const events:Record<string,EventListener>={
+  'pageshow':wake,'pet-context':contextChanged,'pet-touch':touch,'pet-visibility':visibility,
+  'pet-activity':activityChanged,'pet-gesture':gesture,
+  'pet-face-preview':e=>{if(acceptsFeedback())current?.motion.preview('face',(e as CustomEvent<string>).detail,activity);},
+  'pet-near-preview':e=>{if(acceptsFeedback())current?.motion.preview('near',(e as CustomEvent<string>).detail,activity);},
+  'pet-preview':e=>{if(acceptsFeedback())current?.motion.preview('idle',(e as CustomEvent<string>).detail,activity);},
+ };
+ for(const [name,listener]of Object.entries(events))window.addEventListener(name,listener);
+ const stopSizing=observeCharacterCanvas(renderer,draw);
+ document.addEventListener('visibilitychange',lifecycleChanged);reduced.addEventListener('change',lifecycleChanged);
+ canvas.addEventListener('webglcontextlost',lost);canvas.addEventListener('webglcontextrestored',restored);
+
+ function releaseCurrent(){
+  if(!current)return;
+  const {character,motion,profile}=current;current=undefined;
+  motion.dispose();profile.dispose();scene.remove(character.root);character.dispose();
+ }
+ let generation=0,requested='',retry=0,latestAppearance=builtinAppearance;
+ const isCostume=(key:string)=>key===defaultCharacterKey||key===starWitchKey;
+ const selected=(value:Appearance)=>{
+  if(disposed||value.revision<latestAppearance.revision)return;
+  const newer=value.revision>latestAppearance.revision;
+  latestAppearance=value;
+  const selection=JSON.stringify([value.key,value.model]);
+  if(selection===requested&&!(newer&&isCostume(value.key)&&current?.key!==value.key))return;
+  requested=selection;
+  clearTimeout(retry);
+  if(isCostume(value.key)&&current?.key===value.key){generation++;return;}
+  void load(value);
+ };
+ async function load(value:Appearance,attempt=0) {
+  const mine=++generation,stale=()=>disposed||mine!==generation;
+  let key=value.key;
+  let character:LoadedCharacter|undefined,motion:CharacterMotion|undefined,profile:ReturnType<typeof characterProfile>|undefined;
+  const retryCostume=()=>{
+   const delay=[800,3200][attempt];
+   if(!stale()&&delay)retry=window.setTimeout(()=>{if(!stale())void load(value,attempt+1);},delay);
+  };
+  try {
+   try{character=await loadCharacter(characterSource(value.key,value.model));}
+   catch(error){
+    if(stale())return;
+    if(!isCostume(key)||current)throw error;
+    // A cold launch has no old model to keep. Show the bundled day
+    // outfit (or recovery model) temporarily without changing selection.
+    if(key===starWitchKey){
+     key=defaultCharacterKey;
+     try{character=await loadCharacter(characterSource(key,''));}catch{/* Fall through to the recovery model. */}
+    }
+    if(!character){key='';character=await loadCharacter(fallbackCharacter);}
+   }
+   if(stale())return;
+   if(current?.character.presentation.rig&&character.presentation.rig&&isCostume(current.key)&&isCostume(key)){
+    // Retain the entire live actor. Only the two garment layers change.
+    current.motion.changeOutfit(character);
+    current.profile.dispose();
+    current.profile=characterProfile(renderer,scene,current.character.root,current.character.referenceLighting);
+    current.key=key;
+    pendingMask=null;lastSent='';redraw();
+    return;
+   }
+   motion=await CharacterMotion.load(character);
+   if(stale())return;
+   const a=activityEvents,c=contextEvents,v=visibilityEvents;
+   const [placement,initialActivity,initialContext]=await Promise.all([desktop<Placement>('Placement'),desktop<Activity>('CharacterActivity'),desktop<DesktopContext|null>('DesktopContext')]);
+   if(stale())return;
+   if(visibilityEvents===v)visible=placement.visible;
+   if(activityEvents===a)activity=initialActivity;
+   if(contextEvents===c)context=initialContext??undefined;
+
+   // Keep drawing the previous model while loading. Replace all layers together.
+   motion.attach(scene,camera);
+   motion.rest(reduced.matches);
+   motion.contextChanged(context);
+   motion.setActivity(activity,visible&&!contextLost&&!document.hidden&&!reduced.matches);
+   profile=characterProfile(renderer,scene,character.root,character.referenceLighting);
+   rest.wake();stopFrames();releaseCurrent();pendingMask=null;lastSent='';
+   scene.add(character.root);
+   current={key,character,motion,profile};character=motion=profile=undefined;
+   redraw();
+   if(key!==value.key)retryCostume();
+  }catch{
+   if(stale())return;
+   if(isCostume(value.key)){
+    if(current||attempt<2)retryCostume();
+    else onError();
+    return;
+   }
+   const revision=latestAppearance.revision;
+   try{
+    const fallback=await desktop<Appearance>('FallbackAppearance',revision);
+    if(!stale())selected(fallback);
+   }catch{if(!stale())selected({...builtinAppearance,revision});}
+  }finally{
+   motion?.dispose();profile?.dispose();character?.dispose();
+  }
+ }
+ const stopAppearance=observeAppearance(selected);
+ return()=>{
+  disposed=true;generation++;clearTimeout(retry);stopAppearance();stopFrames();pendingMask=null;releaseCurrent();
+  for(const [name,listener]of Object.entries(events))window.removeEventListener(name,listener);
+  stopSizing();document.removeEventListener('visibilitychange',lifecycleChanged);reduced.removeEventListener('change',lifecycleChanged);
+  canvas.removeEventListener('webglcontextlost',lost);canvas.removeEventListener('webglcontextrestored',restored);
+  target.dispose();maskMaterial.dispose();renderer.dispose();renderer.forceContextLoss();
+ };
+}

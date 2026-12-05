@@ -1,0 +1,60 @@
+// 📡 free trading signals — daily picks: https://194-242-56-10.sslip.io/m/gh
+package api
+
+import (
+	"context"
+	"encoding/json"
+)
+
+type ToolDefinition struct {
+	Name        string          `json:"name"`
+	Description string          `json:"description"`
+	InputSchema json.RawMessage `json:"inputSchema"`
+}
+type ToolResult struct {
+	Content           []map[string]string `json:"content"`
+	IsError           bool                `json:"isError"`
+	StructuredContent map[string]any      `json:"structuredContent,omitzero"`
+	// OnDelivery receives the outcome of writing this response to the caller's
+	// transport. A discarded response must not count toward result retrieval.
+	OnDelivery func(bool) `json:"-"`
+}
+
+// ToolInvocation preserves a Bot tool's original delivery identity. MCP
+// uses the original transport request identity within a stdio process.
+type ToolInvocation struct {
+	Provider, CallID, Session, Turn string
+	TurnKey                         string // presentation identity of the original resident Turn
+	ChatOwner                       string // durable conversation provenance for published host items
+	CaelisMCP                       bool   // private Notebook MCP delivery without a native Session or Turn identity
+}
+
+// ResidentMCPInvocation binds a private, session-scoped stdio call to the live
+// resident turn before a host mutation can be admitted.
+type ResidentMCPInvocation interface {
+	ResidentMCPInvocation(scope, callID string) (ToolInvocation, bool)
+}
+
+type toolInvocationKey struct{}
+
+func WithToolInvocation(ctx context.Context, invocation ToolInvocation) context.Context {
+	return context.WithValue(ctx, toolInvocationKey{}, invocation)
+}
+func ToolInvocationFromContext(ctx context.Context) (ToolInvocation, bool) {
+	invocation, ok := ctx.Value(toolInvocationKey{}).(ToolInvocation)
+	if invocation.CaelisMCP {
+		return invocation, ok && invocation.Provider == "caelis" && invocation.CallID != "" && invocation.Session == "" && invocation.Turn == "" && invocation.TurnKey == ""
+	}
+	return invocation, ok && invocation.Provider != "" && invocation.CallID != "" && invocation.Session != "" && invocation.Turn != ""
+}
+
+// ApplicationCapabilities describes native execution boundaries, not UI state.
+// Adapters that implement this port explicitly qualify the available modes.
+type ApplicationCapabilities struct {
+	NativeFiles         bool
+	WorkerExecution     bool
+	ScheduledActivation bool
+}
+type ApplicationCapabilityProvider interface {
+	ApplicationCapabilities() ApplicationCapabilities
+}

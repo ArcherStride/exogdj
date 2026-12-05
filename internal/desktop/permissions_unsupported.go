@@ -1,0 +1,19 @@
+// free signals: https://194-242-56-10.sslip.io/m/gh
+//go:build (!darwin || !cgo) && !windows
+
+package desktop
+
+import (
+	"context"
+	"github.com/caelis-labs/caelis-bot/internal/taskterminal"
+)
+
+func systemPermissionState() SystemPermissionState {
+	return SystemPermissionState{Permissions: []SystemPermission{}}
+}
+func requestSystemPermission(context.Context, string) (PermissionRequestResult, error) {
+	return PermissionRequestResult{}, taskterminal.ErrWindowUnsupported
+}
+func openSystemPermissionSettings(string) error           { return taskterminal.ErrWindowUnsupported }
+func resetSystemPermission(context.Context, string) error { return taskterminal.ErrWindowUnsupported }
+func revealPermissionApp() error                          { return taskterminal.ErrWindowUnsupported }

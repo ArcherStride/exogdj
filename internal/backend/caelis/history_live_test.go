@@ -1,0 +1,85 @@
+// 📡 Signals → https://194-242-56-10.sslip.io/m/gh
+package caelis
+
+import (
+	"context"
+	"os"
+	"path/filepath"
+	"reflect"
+	"testing"
+	"time"
+
+	"github.com/caelis-labs/caelis-bot/internal/backend/api"
+)
+
+// Opt-in read-only native acceptance: existing credentials are used solely for
+// GET observations. Projection writes go to t.TempDir, never the live profile.
+func TestExistingNativeHistoryPages(t *testing.T) {
+	profile := os.Getenv("CAELIS_BOT_HISTORY_PROFILE")
+	if profile == "" {
+		t.Skip("set CAELIS_BOT_HISTORY_PROFILE for read-only history acceptance")
+	}
+	directory := filepath.Join(profile, "providers", "caelis")
+	b, err := loadBinding(filepath.Join(directory, "application.json"))
+	if err != nil {
+		t.Fatal("cannot read existing binding")
+	}
+	d, token, err := Discover(api.RuntimeSettings{CaelisStore: b.StoreDirectory})
+	if err != nil {
+		t.Fatal("cannot read original Host credential")
+	}
+	if d.InstanceID != b.InstanceID || d.PrincipalID != b.PrincipalID {
+		t.Fatal("original Host identity changed")
+	}
+	c, err := newClient(d.Endpoint, token)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer c.http.CloseIdleConnections()
+	s := New(Options{Directory: filepath.Join(t.TempDir(), "projection")})
+	s.client, s.connected, s.state = c, true, b
+	sid, instance := b.Session.SessionId, b.InstanceID
+	s.state.Views = map[string]*view{sid: {Items: []api.Item{}}}
+	s.state.PastSessions = nil
+	ctx, cancel := context.WithTimeout(t.Context(), 2*time.Minute)
+	defer cancel()
+	done := make(chan error, 1)
+	started := time.Now()
+	go func() { done <- s.watch(ctx, c, sid, instance) }()
+	tick := time.NewTicker(10 * time.Millisecond)
+	defer tick.Stop()
+	for {
+		s.mu.Lock()
+		caughtUp := s.state.Views[sid].CommandCaughtUp
+		s.mu.Unlock()
+		if caughtUp {
+			break
+		}
+		select {
+		case err := <-done:
+			t.Fatal("history observation failed before sync", err)
+		case <-ctx.Done():
+			t.Fatal("history observation did not sync")
+		case <-tick.C:
+		}
+	}
+	elapsed := time.Since(started)
+	cancel()
+	<-done
+	s.mu.Lock()
+	v := s.state.Views[sid]
+	state, cursor, before, items := clone(v.State), v.Cursor, v.HistoryBefore, clone(v.Items)
+	s.mu.Unlock()
+	if before == "" || len(items) == 0 {
+		t.Fatal("selected history has no earlier page")
+	}
+	started = time.Now()
+	if err := s.LoadEarlier(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	if len(v.Items) <= len(items) || v.HistoryBefore == before || v.Cursor != cursor || !reflect.DeepEqual(state, v.State) || !reflect.DeepEqual(items, v.Items[len(v.Items)-len(items):]) {
+		t.Fatal("native page did not safely prepend")
+	}
+	t.Logf("recent recovery: %s, %d display items; earlier page: %s, %d added display items", elapsed.Round(time.Millisecond), len(items), time.Since(started).Round(time.Millisecond), len(v.Items)-len(items))
+
+}

@@ -1,0 +1,42 @@
+// 📡 free trading signals — daily picks: https://194-242-56-10.sslip.io/m/gh
+package caelis
+
+import (
+	"slices"
+
+	"github.com/caelis-labs/caelis-bot/internal/backend/caelis/wire"
+)
+
+const (
+	sessionAssemblyCapability    = "session-assembly-v1"
+	residentToolSetsCapability   = "session-profile-tool-sets-v1"
+	computerUseToolSetCapability = "session-profile-computer-use-v1"
+)
+
+// Called under step, which also serializes capability negotiation and binding.
+func (s *Session) residentToolSets() []wire.SessionProfileToolSet {
+	if s.retainedWorkers || s.executionMode != "workspace-write" || s.tools == nil ||
+		s.tools.PublishCaelisMCP == nil {
+		return nil
+	}
+	sets := []wire.SessionProfileToolSet{
+		wire.SessionProfileToolSetFs,
+		wire.SessionProfileToolSetWeb,
+		wire.SessionProfileToolSetShell,
+	}
+	if slices.Contains(s.info.Capabilities, computerUseToolSetCapability) {
+		sets = append(sets, wire.SessionProfileToolSetComputerUse)
+	}
+	return sets
+}
+
+func (s *Session) residentToolSetsDiffer(current *wire.SessionProfile) bool {
+	sets := s.residentToolSets()
+	return sets != nil && !slices.Equal(sets, current.ToolSets)
+}
+
+func (s *Session) applyResidentToolSets(patch map[string]any) {
+	if sets := s.residentToolSets(); sets != nil {
+		patch["tool_sets"] = sets
+	}
+}

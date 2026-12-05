@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>CFBundleDevelopmentRegion</key><string>en</string>
+  <key>CFBundleLocalizations</key><array><string>en</string><string>zh_CN</string></array>
+  <key>CFBundleExecutable</key><string>caelis-bot</string>
+  <key>CFBundleIdentifier</key><string>dev.caelis.bot</string>
+  <key>CFBundleName</key><string>Caelis Bot</string>
+  <key>CFBundleDisplayName</key><string>Caelis Bot</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleIconFile</key><string>CaelisBot.icns</string>
+  <key>CFBundleShortVersionString</key><string>0.0.1</string>
+  <key>CFBundleVersion</key><string>1</string>
+  <key>LSMinimumSystemVersion</key><string>13.3</string>
+  <key>LSUIElement</key><true/>
+  <key>NSPrincipalClass</key><string>NSApplication</string>
+  <key>NSHighResolutionCapable</key><true/>
+  <key>NSScreenCaptureUsageDescription</key><string>Cache a local still preview of an explicitly opened task terminal. No continuous recording.</string>
+  <key>NSAppleEventsUsageDescription</key><string>Caelis Bot uses automation to open and manage the task terminal connections you choose.</string>
+</dict></plist>

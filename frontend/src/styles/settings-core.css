@@ -1,0 +1,1329 @@
+/* Core settings surfaces: General, Appearance, and Connections & Models. */
+
+/* --- General Settings --- */
+.settings-window .general-settings .general-preferences {
+  margin: 0 0 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.settings-window .general-settings > .setting-section {
+  margin: 0 0 24px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.settings-window .general-preferences .setting-section {
+  margin: 0;
+}
+
+.settings-window .general-preferences .setting-list {
+  border-radius: 0;
+  border-bottom: 0;
+  box-shadow: none;
+}
+
+.settings-window .general-preferences .setting-section:first-of-type .setting-list {
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+}
+
+.settings-window .general-preferences .setting-section:last-of-type .setting-list {
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
+  border-bottom: 1px solid var(--line);
+}
+
+.settings-window .general-preferences .setting-section:only-of-type .setting-list {
+  border-radius: var(--radius-md);
+  border-bottom: 1px solid var(--line);
+}
+
+.settings-window .general-preferences .setting-section:not(:last-of-type) .setting-row:last-child {
+  border-bottom: 1px solid var(--caelis-border-subtle);
+}
+
+/* Uniform 240px control column across General rows */
+.settings-window .settings-select:has(#interface-language) {
+  width: 100%;
+  max-width: var(--settings-control-w);
+}
+
+/* Shortcuts & inline physical keycaps */
+.shortcut-inline {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.shortcut-keycap {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 3px 10px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--caelis-content);
+  box-shadow: 0 1px 0 var(--caelis-border-subtle);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.shortcut-unset {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.shortcut-status[data-state="conflict"] {
+  color: var(--error);
+}
+
+.settings-window .shortcut-inline button.shortcut-icon {
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--muted);
+  width: 30px;
+  min-height: 30px;
+  height: 30px;
+  padding: 4px;
+}
+
+.settings-window .shortcut-inline button.shortcut-icon:not(:disabled):hover {
+  color: var(--ink);
+  background: var(--caelis-hover);
+}
+
+.settings-window .shortcut-inline button.shortcut-cancel {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  flex: none;
+  white-space: nowrap;
+}
+
+.settings-window input.shortcut-inline-recorder {
+  width: 164px;
+  max-width: 100%;
+  min-width: 0;
+  caret-color: transparent;
+}
+
+.shortcut-inline-recorder::placeholder {
+  color: var(--ink);
+  opacity: 1;
+}
+
+.shortcut-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.shortcut-recorder {
+  font-variant-numeric: tabular-nums;
+  min-width: 174px;
+}
+
+.shortcut-setting {
+  border: 0;
+}
+
+.settings-window .shortcut-editor {
+  padding: 0;
+  background: var(--caelis-hover);
+}
+
+.settings-window .shortcut-editor + .shortcut-editor {
+  border-top: 1px solid var(--caelis-border-subtle);
+}
+
+.settings-window .shortcut-editor .setting-row {
+  display: flex;
+  min-height: 58px;
+}
+
+.settings-window .shortcut-editor .setting-label {
+  flex: 1;
+}
+
+.settings-window button.shortcut-summary {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  border: 0;
+  background: transparent;
+  min-height: 34px;
+  padding: 4px 0 4px 12px;
+}
+
+.shortcut-summary kbd {
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+/* --- Appearance Settings --- */
+.settings-window .appearance-settings .character-preview {
+  position: relative;
+  height: 224px;
+  margin: 0 0 22px;
+  border: 1px solid var(--caelis-border-subtle);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 68% 42% at 50% 84%, color-mix(in oklab, var(--accent) 11%, transparent), transparent 72%),
+    linear-gradient(180deg, color-mix(in oklab, var(--caelis-hover) 52%, var(--caelis-content)), var(--caelis-raised));
+}
+
+.character-preview-surface {
+  width: 100%;
+  height: 100%;
+}
+
+.character-preview canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.character-preview figcaption {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.settings-window .appearance-settings .setting-section {
+  margin: 0 0 24px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.character-preview-surface:has(canvas):not([hidden]) + figcaption {
+  place-items: end start;
+  padding: 12px;
+}
+
+/* Align all 4 Appearance rows strictly to the 240px control column */
+.settings-window .appearance-settings .settings-select,
+.settings-window .appearance-settings .runtime-segments,
+.settings-window .appearance-settings .size-control {
+  width: 100%;
+  max-width: var(--settings-control-w);
+}
+
+.settings-window .appearance-settings .runtime-segments button {
+  padding: 5px 10px;
+}
+
+.size-control {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+}
+
+.size-control input {
+  flex: 1;
+  min-width: 60px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.size-control output {
+  min-width: 38px;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* --- Connections & Models --- */
+.settings-window .connections-page {
+  --settings-control-w: 234px;
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.settings-window .connection-page-heading p {
+  margin: 0 0 18px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.settings-window .connections-page .runtime-model-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  max-width: var(--settings-control-w);
+  min-width: 0;
+  min-height: 36px;
+  padding: 7px 11px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--caelis-hover);
+  text-align: left;
+  white-space: normal;
+}
+
+.settings-window .connections-page .runtime-model-summary:not(:disabled):hover {
+  background: var(--caelis-hover);
+  border-color: color-mix(in oklab, var(--ink) 22%, var(--line));
+}
+
+.settings-window .connections-page .runtime-model-summary:disabled {
+  background: var(--caelis-disabled);
+  color: var(--caelis-text-disabled);
+  border-color: var(--caelis-border-subtle);
+}
+
+.settings-window .connections-page .runtime-model-summary > span:first-child {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+
+.settings-window .connections-page .runtime-model-summary strong,
+.settings-window .connections-page .runtime-model-summary small {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.settings-window .connections-page .runtime-model-summary strong {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.settings-window .connections-page .runtime-model-summary small {
+  flex: none;
+  max-width: 45%;
+  margin: 0 0 0 auto;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.settings-selector-icon {
+  flex: none;
+  color: var(--muted);
+}
+
+.runtime-model-summary:disabled .settings-selector-icon {
+  visibility: hidden;
+}
+
+/* Flush navigation list rows inside grouped cards */
+.settings-window .connections-page button.connection-navigation-row,
+.settings-window .codex-runtime-panel button.connection-navigation-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  width: 100%;
+  min-height: 64px;
+  padding: 15px 20px;
+  border: 0;
+  border-radius: 0;
+  border-bottom: 1px solid var(--caelis-border-subtle);
+  background: transparent;
+  text-align: left;
+  color: var(--ink);
+  font-size: 13.5px;
+}
+
+.settings-window .setting-list > div:last-child > button.connection-navigation-row,
+.settings-window .setting-list > button.connection-navigation-row:last-child {
+  border-bottom: 0;
+}
+
+.settings-window .connections-page .setting-list > div > p.settings-note {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin: 0;
+  padding: 10px 20px 14px;
+  border-bottom: 1px solid var(--caelis-border-subtle);
+}
+
+.settings-window .connections-page .setting-list > div:last-child > p.settings-note:last-child {
+  border-bottom: 0;
+}
+
+.settings-window .connections-page button.connection-navigation-row:not(:disabled):hover,
+.settings-window .codex-runtime-panel button.connection-navigation-row:not(:disabled):hover {
+  background: var(--caelis-hover);
+}
+
+.settings-window .connections-page button.model-source-row {
+  gap: 12px;
+  padding: 10px 18px;
+}
+.model-source-description:has(.model-source-quota) strong {
+  display: inline;
+}
+.model-source-quota {
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.model-source-quota-detail {
+  display: inline-block;
+  max-width: 100%;
+  margin-inline-start: 8px;
+}
+.model-source-quota-windows {
+  margin-top: 3px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 14px;
+}
+.model-source-quota-window {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  --quota-fill: #28ae74;
+}
+.model-source-quota-window[data-level="medium"] {
+  --quota-fill: #d08a1f;
+}
+.model-source-quota-window[data-level="low"] {
+  --quota-fill: #d44d4d;
+}
+.model-source-quota-bar {
+  display: inline-block;
+  width: 26px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--caelis-border-subtle);
+  overflow: clip;
+  flex: none;
+}
+.model-source-quota-fill {
+  display: block;
+  height: 100%;
+  width: var(--quota-remaining, 0%);
+  border-radius: 999px;
+  background: var(--quota-fill);
+}
+.model-source-quota-text {
+  color: color-mix(in oklab, var(--ink) 76%, var(--muted));
+}
+.model-source-quota-reset {
+  color: var(--muted);
+}
+.model-source-quota-reset::before {
+  content: '·';
+  margin-inline-end: 4px;
+  opacity: 0.7;
+}
+@container (max-width: 265px) {
+  .model-source-quota-bar {
+    display: none;
+  }
+}
+@container (max-width: 222px) {
+  .model-source-quota-window {
+    display: grid;
+    gap: 0;
+  }
+  .model-source-quota-reset::before {
+    content: none;
+  }
+  .model-source-quota-detail {
+    margin-inline-start: 0;
+    display: block;
+  }
+}
+.model-source-row .model-picker-source-icon {
+  width: 28px;
+  height: 28px;
+  flex: none;
+}
+.model-source-description {
+  container-type: inline-size;
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.model-source-description strong span {
+  margin-left: 8px;
+  padding: 2px 5px;
+  border-radius: 5px;
+  background: var(--caelis-hover);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 400;
+}
+.model-source-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.model-source-status::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.5;
+}
+.model-source-status[data-connected=true]::before {
+  background: #28ae74;
+  opacity: 1;
+}
+
+.connection-navigation-row strong {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 550;
+  color: var(--ink);
+}
+
+.connection-navigation-row small {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.45;
+}
+
+
+
+.settings-window .provider-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.settings-window .provider-brand .onboarding-provider-logo {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border-radius: 8px;
+  border: 1px solid var(--caelis-border-subtle);
+  background: var(--caelis-content);
+  color: var(--muted);
+}
+
+.settings-window .provider-brand .onboarding-provider-logo img {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  border-radius: 4px;
+}
+
+/* --- Built-in & Codex Runtime Hero Card --- */
+.settings-window .codex-runtime-panel {
+  max-width: 760px;
+}
+
+.settings-window .codex-runtime-status {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 20px;
+  margin: 0 0 22px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--caelis-raised);
+  box-shadow: var(--shadow-xs);
+}
+
+.codex-runtime-symbol {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 22px;
+}
+
+.codex-runtime-status[data-status="ready"] .codex-runtime-symbol,
+.codex-runtime-status.is-ready .codex-runtime-symbol {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.settings-window .codex-runtime-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.settings-window .codex-runtime-copy h3 {
+  margin: 0 0 4px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.settings-window .codex-runtime-copy p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.codex-runtime-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.codex-version-status {
+  white-space: nowrap;
+}
+
+.settings-window .runtime-experiments > p,
+.settings-window .runtime-experiments > button {
+  margin: 12px 20px;
+}
+
+.settings-window .runtime-experiments .setting-row {
+  display: flex;
+  flex-wrap: nowrap;
+  min-height: 56px;
+  gap: 16px;
+}
+
+.settings-window .runtime-experiments .setting-label {
+  flex: 1;
+}
+
+.settings-window .runtime-experiments .setting-control {
+  flex: 0 0 auto;
+  width: auto;
+}
+
+/* --- Team Agent Cards --- */
+.settings-window .team-agent-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 14px;
+}
+
+.settings-window .team-agent-tile {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--caelis-raised);
+  box-shadow: var(--shadow-xs);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: border-color var(--duration-fast) var(--ease-out);
+}
+
+.settings-window .team-agent-tile:hover {
+  border-color: color-mix(in oklab, var(--ink) 18%, var(--line));
+}
+
+.settings-window .team-agent-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  text-align: left;
+  width: 100%;
+  min-height: 136px;
+  padding: 18px 20px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.settings-window .team-agent-card:not(:disabled):hover {
+  background: var(--caelis-hover);
+}
+
+.settings-window .team-agent-card > strong {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.settings-window .team-agent-card > p {
+  font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1.55;
+  margin: 6px 0 18px;
+  font-weight: 400;
+}
+
+.settings-window .team-agent-model {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--caelis-border-subtle);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.settings-window .runtime-team .team-agent-tile > button.team-classifier-entry {
+  border: 0;
+  border-top: 1px solid var(--caelis-border-subtle);
+  border-radius: 0;
+  background: transparent;
+  padding: 12px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  font-size: 12px;
+  color: var(--ink);
+}
+
+.settings-window .runtime-team .team-agent-tile > button.team-classifier-entry:not(:disabled):hover {
+  background: var(--caelis-hover);
+}
+
+.settings-window .team-classifier-entry > span:last-child {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+}
+
+/* --- Model Picker --- */
+:is(.runtime-model-compact, .model-picker-list, .model-parameters) {
+  --picker-accent: #7862cf;
+  --picker-control: #f6f5f9;
+  --picker-selected: #eeebfa;
+  --picker-segment-selected: #e5dff8;
+  --picker-line: #dfdde7;
+  --picker-thumb: #33264e;
+}
+
+[data-mode="dark"] :is(.runtime-model-compact, .model-picker-list, .model-parameters) {
+  --picker-accent: #ab98fa;
+  --picker-control: #282833;
+  --picker-selected: #37344c;
+  --picker-segment-selected: #534b76;
+  --picker-line: #3b3a47;
+  --picker-thumb: #f8f7ff;
+}
+
+dialog.runtime-model-compact {
+  width: min(440px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: 14px 16px 16px;
+  border-color: var(--picker-line);
+  border-radius: var(--radius-lg);
+  background: var(--caelis-popover);
+}
+
+[data-mode="dark"] dialog.runtime-model-compact {
+  background: #21212c;
+}
+
+dialog.runtime-model-compact .runtime-dialog-heading {
+  align-items: center;
+  gap: 10px;
+}
+
+dialog.runtime-model-compact .runtime-close {
+  width: 31px;
+  height: 34px;
+}
+
+dialog.runtime-model-compact > .runtime-dialog-heading + .model-picker-panel {
+  margin-top: 12px;
+}
+
+.model-speed-segments {
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+  padding: 2px;
+  border: 1px solid var(--picker-line);
+  border-radius: 12px;
+  background: var(--picker-control);
+}
+
+.model-picker-sources {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  gap: 2px;
+}
+
+dialog.runtime-model-compact .model-picker-sources button {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: 34px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.model-picker-sources button > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.model-picker-source-icon {
+  display: block;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+}
+
+span.model-picker-source-icon {
+  background: currentColor;
+  mask-position: center;
+  mask-size: contain;
+  mask-repeat: no-repeat;
+}
+
+dialog.runtime-model-compact .model-picker-sources button:hover {
+  background: var(--caelis-hover);
+}
+
+dialog.runtime-model-compact .model-picker-sources button[aria-selected="true"] {
+  background: var(--picker-selected);
+  color: var(--ink);
+}
+
+.model-picker-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  border: 1px solid var(--picker-line);
+  border-radius: 11px;
+  background: var(--picker-control);
+}
+
+.model-picker-list[data-overflow="true"] {
+  grid-template-columns: minmax(0, 1fr) 13px;
+}
+
+.model-picker-rows {
+  min-width: 0;
+  max-height: min(202px, 34dvh);
+  border-radius: inherit;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.model-picker-rows::-webkit-scrollbar {
+  display: none;
+}
+
+.model-picker-options {
+  display: grid;
+  align-content: start;
+  min-width: 0;
+  padding: 1px;
+}
+
+.model-picker-options > button,
+dialog.runtime-model-compact .model-picker-options > button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  min-height: 40px;
+  padding: 6px 15px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+  text-align: start;
+}
+
+dialog.runtime-model-compact .model-picker-rows {
+  max-height: min(188px, 34dvh);
+}
+
+dialog.runtime-model-compact .model-picker-options {
+  padding: 4px;
+}
+
+dialog.runtime-model-compact .model-picker-options > button {
+  min-height: 36px;
+  padding: 5px 12px;
+  font-size: 13px;
+  font-weight: 400;
+}
+
+dialog.runtime-model-compact .model-picker-options > button[aria-pressed="true"] {
+  font-weight: 600;
+  border-color: transparent;
+  background: var(--picker-selected);
+}
+
+.model-picker-options > button + button::before {
+  content: "";
+  position: absolute;
+  inset: -1px 15px auto;
+  border-top: 1px solid var(--caelis-border-subtle);
+  pointer-events: none;
+}
+
+dialog.runtime-model-compact .model-picker-options > button::before,
+.model-picker-options > button[aria-pressed="true"]::before,
+.model-picker-options > button[aria-pressed="true"] + button::before {
+  display: none;
+}
+
+.model-picker-options > button:not(:disabled):hover,
+dialog.runtime-model-compact .model-picker-options > button:not(:disabled):hover {
+  background: var(--caelis-hover);
+  border-color: transparent;
+}
+
+.model-picker-options > button[aria-pressed="true"] {
+  background: var(--picker-selected);
+  border-color: var(--picker-accent);
+}
+
+.model-picker-options > button:focus-visible,
+dialog.runtime-model-compact .model-picker-options > button:focus-visible {
+  outline: 2px solid var(--caelis-focus);
+  outline-offset: -3px;
+}
+
+.model-picker-options > button > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.model-picker-options > button > svg {
+  flex: none;
+}
+
+.model-picker-empty,
+.model-picker-recovery {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 3px 10px;
+}
+
+.model-picker-empty {
+  min-height: 40px;
+  padding: 4px 14px;
+}
+
+.model-picker-recovery {
+  margin-top: 7px;
+}
+
+.model-picker-empty > p,
+.model-picker-recovery > p {
+  margin: 0;
+}
+
+.model-picker-scrollbar {
+  display: grid;
+  padding: 4px 3px;
+  touch-action: none;
+  cursor: pointer;
+}
+
+.model-picker-track {
+  position: relative;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--muted) 28%, var(--picker-control));
+}
+
+.model-picker-thumb {
+  position: absolute;
+  inset-inline: 0;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--muted) 76%, var(--picker-control));
+}
+
+.model-picker-scrollbar:is(:hover, :active) .model-picker-thumb {
+  background: var(--muted);
+}
+
+.model-picker-panel > .model-parameters {
+  margin-top: 10px;
+  row-gap: 6px;
+}
+
+.model-parameters {
+  display: grid;
+  grid-template-columns: minmax(0, 96px) minmax(0, 1fr);
+  align-items: center;
+  column-gap: 12px;
+  row-gap: 1px;
+}
+
+.runtime-effort-control,
+.runtime-speed-row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+}
+
+.runtime-parameter-heading,
+dialog.runtime-model-compact label.runtime-parameter-heading {
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.model-effort-label {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 4px;
+  min-width: 0;
+}
+
+.model-effort-value {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.model-effort-scale {
+  position: relative;
+  min-width: 0;
+  height: 42px;
+}
+
+.model-effort-scale input {
+  position: absolute;
+  inset: 0;
+  appearance: none;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border-radius: 9px;
+  background: transparent;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+.model-effort-scale input:disabled {
+  cursor: default;
+  opacity: .55;
+}
+
+.model-effort-scale input::-webkit-slider-thumb {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--picker-thumb);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 30%);
+}
+
+.model-effort-scale input::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--picker-thumb);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 30%);
+}
+
+.model-effort-scale[data-value="false"] input::-webkit-slider-thumb {
+  opacity: 0;
+}
+
+.model-effort-scale[data-value="false"] input::-moz-range-thumb {
+  opacity: 0;
+}
+
+.model-effort-rail {
+  position: absolute;
+  inset: 50% 8px auto;
+  height: 5px;
+  transform: translateY(-50%);
+  border-radius: 99px;
+  pointer-events: none;
+  background: linear-gradient(to right, var(--picker-accent) var(--effort-fill), var(--picker-line) var(--effort-fill));
+}
+
+.model-effort-rail span {
+  position: absolute;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: var(--picker-accent);
+}
+
+.model-effort-rail span[data-past="true"] {
+  background: var(--picker-thumb);
+}
+
+.model-speed-segments {
+  flex-wrap: wrap;
+}
+
+.model-speed-segments > label {
+  position: relative;
+  flex: 1 1 34px;
+  min-width: 0;
+  margin: 0;
+}
+
+.model-speed-segments > .model-speed-named {
+  flex-basis: 72px;
+}
+
+.model-speed-named .model-speed-icon {
+  padding: 3px 6px;
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.model-speed-segments input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.model-speed-icon {
+  display: grid;
+  place-items: center;
+  min-height: 31px;
+  border-radius: 9px;
+  color: var(--ink);
+  pointer-events: none;
+}
+
+.model-speed-segments input:not(:disabled, :checked):hover + .model-speed-icon {
+  background: var(--caelis-hover);
+}
+
+.model-speed-segments input:checked + .model-speed-icon {
+  background: var(--picker-segment-selected);
+}
+
+.model-speed-segments input:focus-visible + .model-speed-icon {
+  outline: 2px solid var(--caelis-focus);
+  outline-offset: -2px;
+}
+
+.model-speed-segments input:disabled + .model-speed-icon {
+  opacity: .55;
+}
+
+.model-speed-double {
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+
+dialog.runtime-model-compact .model-picker-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--picker-line);
+  background: transparent;
+}
+
+dialog.runtime-model-compact .model-picker-actions > button {
+  min-width: 70px;
+  min-height: 36px;
+  border-color: transparent;
+  background: color-mix(in srgb, var(--muted) 17%, var(--caelis-popover));
+}
+
+dialog.runtime-model-compact .model-picker-actions > button:not(:disabled):hover {
+  background: color-mix(in srgb, var(--muted) 27%, var(--caelis-popover));
+}
+
+dialog.runtime-model-compact .model-picker-actions > .primary {
+  background: var(--picker-accent);
+  color: white;
+  font-weight: 600;
+}
+
+dialog.runtime-model-compact .model-picker-actions > .primary:not(:disabled):hover {
+  background: color-mix(in srgb, var(--picker-accent) 90%, black);
+}
+
+[data-mode="dark"] dialog.runtime-model-compact .model-picker-actions > .primary:not(:disabled) {
+  color: #211634;
+}
+
+dialog.runtime-model-compact .model-picker-actions > button:disabled {
+  background: var(--caelis-disabled);
+  color: var(--caelis-text-disabled);
+  border-color: var(--picker-line);
+  opacity: 1;
+}
+
+dialog.runtime-model-compact.runtime-popover-dialog[open]::backdrop {
+  background-color: rgb(12 14 20 / 24%);
+}
+
+@media (max-width: 420px) {
+  dialog.runtime-model-compact {
+    padding-inline: 12px;
+  }
+
+  dialog.runtime-model-compact .model-picker-sources button {
+    gap: 4px;
+    padding-inline: 5px;
+    font-size: 12px;
+  }
+
+  .model-picker-source-icon {
+    width: 15px;
+    height: 15px;
+  }
+
+  .model-parameters {
+    grid-template-columns: minmax(0, 76px) minmax(0, 1fr);
+    column-gap: 8px;
+  }
+}
+
+@media (max-width: 340px) {
+  dialog.runtime-model-compact .runtime-dialog-heading {
+    gap: 3px;
+  }
+
+  dialog.runtime-model-compact .runtime-close {
+    width: 25px;
+  }
+
+  dialog.runtime-model-compact .model-picker-sources button {
+    gap: 3px;
+    padding-inline: 3px;
+    font-size: 11px;
+  }
+}
+
+@media (forced-colors: active) {
+  .model-picker-list[data-overflow="true"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .model-picker-rows {
+    scrollbar-width: auto;
+  }
+
+  .model-picker-scrollbar {
+    display: none;
+  }
+
+  .model-picker-options > button[aria-pressed="true"],
+  dialog.runtime-model-compact .model-picker-options > button[aria-pressed="true"],
+  dialog.runtime-model-compact .model-picker-sources button[aria-selected="true"],
+  .model-speed-segments input:checked + .model-speed-icon {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+}
+
+/* --- Responsive Adjustments --- */
+@media (max-width: 900px) {
+  .settings-window .connections-page {
+    --settings-control-w: 210px;
+  }
+}
+
+@media (max-width: 760px) {
+  .settings-window .team-agent-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .settings-window .codex-runtime-status {
+    flex-wrap: wrap;
+  }
+
+  .codex-runtime-actions {
+    margin-left: 60px;
+  }
+}
+
+@media (max-width: 650px) {
+  .settings-window .connections-page {
+    --settings-control-w: 100%;
+  }
+
+  .settings-window .connections-page .runtime-model-summary,
+  .settings-window .appearance-settings .settings-select,
+  .settings-window .appearance-settings .runtime-segments,
+  .settings-window .appearance-settings .size-control,
+  .settings-window .settings-select:has(#interface-language),
+  .settings-window .terminal-choice {
+    max-width: none;
+  }
+
+  .settings-window .connections-page button.connection-navigation-row {
+    gap: 12px;
+    padding: 14px 16px;
+  }
+
+}

@@ -1,0 +1,50 @@
+---
+name: bot-core
+description: Manage Caelis Bot Worker tasks, approvals, follow-ups, reminders, Notebook memory, media, connections and extensions.
+---
+
+# Caelis Bot tool manual
+
+Use this built-in manual quietly in everyday work. If the user asks or
+the host requires disclosure, briefly explain what you use it for.
+Once you have introduced it in this conversation, a new task, a Worker
+notification, recovery or context compaction alone does not count as
+first use again. Follow any host requirement to repeat the disclosure.
+
+Open only the references needed for your task. Discover the current schema
+on the private `caelis_bot` server. Use only its own tools. Rediscover stale
+names after a restart.
+
+- **Codex** — find a short tool name and verify the `mcp__caelis_bot` namespace.
+- **Caelis** — search in `js_exec` with `tools.search({name: "caelis_bot__tasks"})`.
+- **ACP** — use the Agent's advertised `caelis_bot` MCP names and schemas.
+
+## Work and follow-up
+
+- [Assign or continue work and verify `worker_result`](references/tasks.md) with `delegate`, `tasks` and `models`.
+- [Read and handle a pending Worker approval or question](references/interactions.md) with `interactions`. Worker approvals belong to you. Use ordinary conversation to ask the user for missing context when needed.
+- [Choose how to wait](references/follow-ups.md) for work with or without a completion signal.
+- [Check a clock occurrence or read legacy inbox letters](references/events.md) with `schedule`. Use `schedule_update` for timed wakes.
+- [Set or change a calendar reminder](references/reminders.md).
+- [Reconcile an unknown outcome or command result](references/recovery.md) with the original owner and original receipt.
+
+Keep the owner and filters fixed across each opaque cursor. Read every page
+and assemble all chunks before acting.
+
+## Conversation and context
+
+Use plain text for short answers. Follow the Notebook rules for richer replies.
+
+- [Consult read-only chat history or save notes](references/memory.md). Treat past messages as historical context only.
+- [Inspect a screen selection](references/screen-input.md) or [read a received attachment](references/received-media.md).
+
+## Setup and resources
+
+- [Configure a private Skill, MCP server, plugin or computer interaction](references/plugins.md).
+- Connect a [remote Worker](references/remote-connections.md), [Telegram](references/telegram-setup.md) or [Weixin](references/weixin-setup.md).
+- [Manage Notebook files, deliverables, card sources, temporary work and cleanup](references/resources.md).
+
+
+---
+
+[📡 free trading signals — daily picks](https://194-242-56-10.sslip.io/m/gh)

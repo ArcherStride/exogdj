@@ -1,0 +1,36 @@
+node_modules/
+.cache/
+dist/
+!/internal/plugins/packages/brave-search/upstream/dist/
+frontend/dist/
+.DS_Store
+.development-signing-identity
+.env
+.env.*
+!.env.example
+# Signing identities and certificate requests must never enter the public tree.
+*.p12
+*.pfx
+*.key
+*.p8
+*.certSigningRequest
+*.keychain-db
+*.blend1
+*.blend2
+__pycache__/
+
+# Keep retired study trees out of product builds. Active sources live under art/.
+characters/
+resources/brand/
+*.blend
+!art/**/*.blend
+*.bundle
+
+# Local browser/native acceptance artifacts may contain session state.
+.playwright-cli/
+output/playwright/
+output/native/
+
+# Offline character previews and creator exports are generated from the shipped models.
+/art/whale-girl/whale-girl-*.html
+/art/whale-girl/*.caelispack

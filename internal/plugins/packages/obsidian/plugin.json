@@ -1,0 +1,17 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "obsidian",
+  "version": "2.0.0",
+  "description": "Guidance for using the official Obsidian CLI",
+  "author": {
+    "name": "Caelis labs",
+    "url": "https://github.com/caelis-labs/caelis-bot"
+  },
+  "homepage": "https://obsidian.md/help/cli",
+  "license": "Apache-2.0",
+  "extensions": {
+    "dev.caelis.bot": {
+      "icon": "assets/logo.png"
+    }
+  }
+}

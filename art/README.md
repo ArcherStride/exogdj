@@ -1,0 +1,60 @@
+# Character studio
+
+Caelis in the sage dress is the default. Choose a costume or Whale Girl in **Settings → Appearance → Character and outfit**.
+The [built-in manifest](../resources/character-pack.json) pins their finished assets.
+Application builds use these files directly. Blender 5.2.1 is used for authoring.
+
+Project-owned character assets, rigs, props, authoring scripts and bundled own
+content are licensed under [MITNC-1.0](../LICENSE) (`LicenseRef-MITNC-1.0`).
+As an exception, Whale Girl retains [CC BY-NC-SA 4.0](whale-girl/LICENSE.md)
+and its original concept/adaptation attributions. Third-party references keep
+their original terms; see [ASSET-LICENSE.md](../ASSET-LICENSE.md).
+
+| Asset | Editable source and dependencies |
+| --- | --- |
+| Caelis, sage dress | [Shipped model](caelis/shipped-sage-dress.blend), [interaction poses](caelis/interaction-poses.json), [source notice](../frontend/public/models/caelis-SOURCES.md). The [shared sculpt](caelis/sage-dress.blend) also supplies the Whale Girl generator. |
+| Caelis, Star Witch | [Editable scene](caelis/star-witch/star-witch.blend), [design and finished renders](caelis/star-witch/README.md), [generator](caelis/star-witch/make-outfit.py), [source notice](../frontend/public/models/caelis-SOURCES.md). |
+| Whale Girl, maid outfit (1.37.0) | [Shipped model](whale-girl/whale-girl.blend), [generator](whale-girl/model.py), [body clay](whale-girl/studies/body-clay-v1.blend), [reusable 1.18 face](whale-girl/reference/face-baseline-1.18.blend), [preview](whale-girl/preview.png), [attribution and license](whale-girl/LICENSE.md). |
+| Reusable skeletons | [Caelis 61-bone FK](rigs/caelis-humanoid-fk.blend), [22-bone rest](rigs/humanoid-rest.blend), [25- and 198-bone rest hierarchies](rigs/q-rest.blend). These libraries contain armatures only. The Q hierarchies reflect Blender Rigify Basic Human proportions. An earlier study used Julien Kaspar’s CC0 Body Female – Stylized mesh from Blender Human Base Meshes 1.4.1. |
+| Paper plane and branding | [Paper plane source](props/paper-plane.blend), [transparent avatar](brand/avatar-transparent.png) and [icon master](brand/app-icon-1024.png). Run `bash art/tools/prepare-brand-icons.sh` on macOS for the icon set. |
+
+## Re-export
+
+Run from the repository root. The shared sculpt and shipped Caelis scene are both
+inputs to the Whale Girl generator. Edit the shipped Blender scenes directly for
+manual modeling. Running the Whale Girl generator replaces its editable scene.
+
+```sh
+mkdir -p .cache/art
+blender -b --disable-autoexec art/caelis/shipped-sage-dress.blend --python-exit-code 1 --python art/caelis/check-body.py
+blender -b --disable-autoexec art/caelis/shipped-sage-dress.blend --python-exit-code 1 --python art/tools/export_glb.py -- .cache/art/base.glb --caelis-base
+blender -b --disable-autoexec art/caelis/shipped-sage-dress.blend --python-exit-code 1 --python art/tools/export_face.py -- .cache/art/base.glb .cache/art/face.glb
+node art/tools/finish-glb.mjs .cache/art/face.glb .cache/art/caelis.glb
+
+# Regenerate the editable Whale Girl scene from the shared inputs and scripts.
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 --python art/whale-girl/model.py
+blender -b --disable-autoexec art/whale-girl/whale-girl.blend --python-exit-code 1 --python art/whale-girl/check-body.py
+blender -b --disable-autoexec art/whale-girl/whale-girl.blend --python-exit-code 1 --python art/tools/export_glb.py -- .cache/art/whale-girl.glb
+node art/whale-girl/viewer/build.mjs .cache/art/whale-girl.html
+```
+
+[Motion authoring](whale-girl/motion.py) fits the figure and stocking weights to the
+final knee pivots. The host selects occasional idle clips using the variant's
+quiet intervals. [Meal](whale-girl/meal.py) binds the bowl to the fitted hand.
+Its neutral shape stays inside the palm. Only the rice clip unfolds it and
+removes a bite. Dragging plays a suspended loop.
+
+The 9.6 s base contains two breaths with holds. Each extra idle action plays
+once after its own randomized amount of quiet time in the manifest. The
+turn toward the flukes takes 4.3 s, the meal takes 6.7 s and the nap takes
+13.5 s. The nap is local animation only. The separate closed-eye loop still
+belongs to the host's dreaming state. Timed idle actions temporarily suppress
+pointer gaze so the face stays aligned with the hands. Hover, press, drag,
+typing and menus interrupt them. They return to rest without replaying
+the interrupted action. A new activity resets the quiet timers.
+
+The offline viewer embeds the shipped Whale Girl GLB. To change the costume,
+fit clothing to the same armature in its own collection with a `caelisOutfit`
+property. Follow the maid pieces’ `deform_group` and `caelisLayer` conventions,
+enable the desired costume and export the whole figure as a variant.
+See the [content-pack contract](../docs/content-packs.md) for distribution and verification.

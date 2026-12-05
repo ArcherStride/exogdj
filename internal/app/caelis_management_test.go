@@ -1,0 +1,168 @@
+// free signals: https://194-242-56-10.sslip.io/m/gh
+package app
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"runtime"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/caelis-labs/caelis-bot/internal/backend/api"
+	"github.com/caelis-labs/caelis-bot/internal/caelisruntime"
+	"github.com/caelis-labs/caelis-bot/internal/testsupport/hostfixture"
+)
+
+func TestCaelisUpdateDelegatesReplacementAndRequiresLiveCompatibility(t *testing.T) {
+	binary, err := os.Executable()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, mode := range []string{"ready", "incompatible", "start-failed"} {
+		t.Run(mode, func(t *testing.T) {
+			dir := t.TempDir()
+			calls := filepath.Join(dir, "calls")
+			marker := filepath.Join(dir, "started")
+			t.Setenv("BOT_UPGRADE_CLI_FIXTURE", "1")
+			t.Setenv("BOT_UPGRADE_CALLS", calls)
+			t.Setenv("BOT_UPGRADE_MARKER", marker)
+			t.Setenv("BOT_UPGRADE_MODE", mode)
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				if r.Method != "GET" {
+					t.Error("unexpected mutation", r.URL.Path)
+					w.WriteHeader(500)
+					return
+				}
+				w.Header().Set("Content-Type", "application/json")
+				if strings.HasSuffix(r.URL.Path, "/status") {
+					t.Error("Bot duplicated Core's activity gate")
+					w.WriteHeader(http.StatusInternalServerError)
+					return
+				}
+				caps := []string{}
+				if _, err := os.Stat(marker); err == nil && mode != "incompatible" {
+					caps = []string{"session-assembly-v1", "session-profile-tool-sets-v1", "session-profile-control-v1", "turn-steering-receipts-v1", "session-profiles-v1", "session-hot-configuration-v1", "session-native-execution-v1", "session-workspace-binding-v1", "session-background-activation-v1", "execution-configuration-v1", "session-guardian-review-v1", "runtime-agent-team-v1"}
+				}
+				_ = json.NewEncoder(w).Encode(map[string]any{"instance_id": "fixture-instance", "store_id": "fixture-store", "protocol_version": 1, "api_version": "v1", "envelope_version": "caelis.control.envelope/v1", "capabilities": caps})
+			}))
+			defer server.Close()
+			service := filepath.Join(dir, "runtime/service")
+			if err := os.MkdirAll(service, 0700); err != nil {
+				t.Fatal(err)
+			}
+			discovery, _ := json.Marshal(map[string]string{"schema_version": "caelis.control.service-discovery/v1", "endpoint": server.URL, "instance_id": "fixture-instance", "principal_id": "owner"})
+			if err := os.WriteFile(filepath.Join(service, "discovery.json"), discovery, 0600); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(filepath.Join(service, "auth.token"), []byte("FIXTURE_HOST_TOKEN"), 0600); err != nil {
+				t.Fatal(err)
+			}
+			a, _ := fixtureApp(t, newTestEngine(), Host{})
+			defer a.Close()
+			result, err := a.manageCaelis(t.Context(), "update", api.RuntimeSettings{Runtime: "caelis", CLIPath: binary, CaelisStore: dir})
+			raw, readErr := os.ReadFile(calls)
+			if readErr != nil || strings.Count(string(raw), "service start") != 1 {
+				t.Fatal("did not select installed Host once", string(raw), readErr)
+			}
+			if runtime.GOOS == "windows" {
+				// The public CLI may run, but the Windows discovery owner is not
+				// implemented: do not claim a verified connection from CLI success.
+				if err == nil {
+					t.Fatal("unsupported Windows discovery was admitted", result)
+				}
+				if err := a.PrepareUpdate(); err != nil {
+					t.Fatal("rejected operation left admission frozen", err)
+				}
+				a.CancelUpdate()
+				return
+			}
+			if (err == nil) != (mode == "ready") {
+				t.Fatal(mode, result, err)
+			}
+			if err := a.PrepareUpdate(); err != nil {
+				t.Fatal("failed operation left admission frozen", err)
+			}
+			a.CancelUpdate()
+		})
+	}
+}
+
+// Opt-in, two compatible executable builds and private Store; no model call.
+// Source-built fixtures do not prove acceptance of published release assets.
+func TestCaelisServiceUpgrade(t *testing.T) {
+	old, newBinary := os.Getenv("CAELIS_BOT_TEST_PREVIOUS_BINARY"), os.Getenv("CAELIS_BOT_TEST_BINARY")
+	if old == "" || newBinary == "" {
+		t.Skip("set two compatible binaries for isolated lifecycle acceptance")
+	}
+	fixture := hostfixture.New(t, newBinary, "store")
+	fixture.IsolateRecoveryEnvironment(t)
+	ctx, cancel := context.WithTimeout(t.Context(), 45*time.Second)
+	defer cancel()
+	store := fixture.Path
+	if _, err := caelisruntime.Manage(ctx, "start", old, store); err != nil {
+		t.Fatal(err)
+	}
+	sentinel := filepath.Join(store, "upgrade-sentinel")
+	if err := os.WriteFile(sentinel, []byte("preserve"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	a, _ := fixtureApp(t, newTestEngine(), Host{})
+	defer a.Close()
+	v, err := a.manageCaelis(ctx, "apply-update", api.RuntimeSettings{Runtime: "caelis", CLIPath: newBinary, CaelisStore: store})
+	if err != nil || (!strings.Contains(v.Message, "验证通过") && !strings.Contains(v.Message, "verified")) {
+		t.Fatal(v, err)
+	}
+	raw, err := os.ReadFile(filepath.Join(store, "runtime/service/discovery.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var service struct {
+		Version string `json:"distribution_version"`
+	}
+	if json.Unmarshal(raw, &service) != nil || service.Version != v.Version {
+		t.Fatal("installed and running versions differ")
+	}
+	if raw, err := os.ReadFile(sentinel); err != nil || string(raw) != "preserve" {
+		t.Fatal("Store replaced", err)
+	}
+	t.Log("older Host build replaced through native lifecycle; Store retained and Bot protocol verified")
+}
+
+// Run in a subprocess of the already built app test executable.
+func runUpgradeCLIFixture() int {
+	if len(os.Args) < 2 {
+		return 1
+	}
+	f, err := os.OpenFile(os.Getenv("BOT_UPGRADE_CALLS"), os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0600)
+	if err != nil {
+		return 1
+	}
+	second := ""
+	if len(os.Args) > 2 {
+		second = os.Args[2]
+	}
+	_, err = fmt.Fprintln(f, os.Args[1], second)
+	if closeErr := f.Close(); err != nil || closeErr != nil {
+		return 1
+	}
+	switch os.Args[1] {
+	case "version":
+		fmt.Println(`{"version":"v0.62.0"}`)
+	case "update":
+		fmt.Println("caelis is up to date (v0.62.0)")
+	case "service":
+		if os.Getenv("BOT_UPGRADE_MODE") == "start-failed" || os.WriteFile(os.Getenv("BOT_UPGRADE_MARKER"), []byte("started"), 0600) != nil {
+			return 1
+		}
+		fmt.Println(`{"state":"running"}`)
+	default:
+		return 1
+	}
+	return 0
+}

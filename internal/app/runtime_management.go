@@ -1,0 +1,72 @@
+// 📡 Trading signals: https://194-242-56-10.sslip.io/m/gh
+package app
+
+import (
+	"context"
+	"errors"
+
+	"github.com/caelis-labs/caelis-bot/internal/backend/api"
+	"github.com/caelis-labs/caelis-bot/internal/backend/caelis"
+	"github.com/caelis-labs/caelis-bot/internal/backend/codex"
+)
+
+func (a *Application) configureRuntimeManagement() {
+	a.Backend.ConfigureRuntimeManagement([]api.ProviderInfo{(&codex.Session{}).ProviderInfo(), (&caelis.Session{}).ProviderInfo(), {ID: "antigravity", Name: "Antigravity", ConnectionKind: "local"}}, func(ctx context.Context, action string, v api.RuntimeSettings) (api.RuntimeStatus, error) {
+		if v.Runtime != "caelis" {
+			return api.RuntimeStatus{}, errors.New(a.text("autoInstallOnlyForCaelis", nil))
+		}
+		return a.manageCaelis(ctx, action, v)
+	}, a.guardRuntimeChange)
+}
+func (a *Application) guardRuntimeChange() error {
+	if err := a.guardConversationChange(); err != nil {
+		return err
+	}
+	a.mu.Lock()
+	tasks := a.tasks
+	a.mu.Unlock()
+	if tasks != nil && tasks.HasUnfinishedTasks() {
+		return errors.New(a.text("activeWorkRemaining", nil))
+	}
+	return a.guardReminderChange()
+}
+
+func (a *Application) guardConversationChange() error {
+	v := a.currentEngine().Snapshot()
+	pendingApproval := false
+	for _, approval := range v.Approvals {
+		if approval.Owner != "task" && approval.Status != "resolved" {
+			pendingApproval = true
+			break
+		}
+	}
+	if v.CanInterrupt || pendingApproval || v.Phase == "unknown" || v.Phase == "sending" || v.LastReceipt.Outcome == "unknown" {
+		return errors.New(a.text("waitWorkEndReconcile", nil))
+	}
+	return nil
+}
+
+// An explicitly selected first Runtime must not depend on reinstalling a
+// different provider that only opened an empty setup thread. The adapter proves
+// absence of dispatched work; the old ledger is retained untouched.
+func (a *Application) guardRuntimeActivation(target string) error {
+	engine := a.currentEngine()
+	if target != engine.(api.Provider).ProviderInfo().ID {
+		if unused, ok := engine.(interface{ CanLeaveUnsubmittedSetup() bool }); ok && unused.CanLeaveUnsubmittedSetup() {
+			return nil
+		}
+	}
+	return a.guardConversationChange()
+}
+
+func (a *Application) guardReminderChange() error {
+	a.mu.Lock()
+	resident := a.companion
+	a.mu.Unlock()
+	if resident != nil {
+		if w := resident.State().Wake; w != nil && w.Runtime == a.currentEngine().(api.Provider).ProviderInfo().ID && w.Status != "accepted" {
+			return errors.New(a.text("pendingRemindersRemaining", nil))
+		}
+	}
+	return nil
+}
